@@ -1,0 +1,8 @@
+Downloads a GitHub or Azure DevOps repository to a local temporary folder so it can be analyzed. Call this FIRST when the user gives a repository URL instead of a local path.
+
+Input:
+- repo_url: HTTPS clone URL
+- branch: optional
+- subdirectory: optional, for monorepos where the service lives in a subfolder. Ask the user if the repo contains several services.
+
+Returns JSON with "local_path", which you must pass as repo_path to analyze_repo. On failure returns "error". For an unsupported host it lists the supported ones. If cloning fails, tell the user it is likely a permissions or URL problem. Never ask the user to paste tokens in chat.
