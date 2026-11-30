@@ -1,0 +1,11 @@
+Writes Dockerfile text to a file on disk, creating parent folders if needed. It overwrites an existing file at the same path.
+
+Call this only after the Dockerfile has been generated and has passed validation, and only when the user wants the file saved.
+
+Input:
+- path: destination path, normally "<repo or service folder>/Dockerfile". It must match the context_dir used in the spec.
+- content: the exact Dockerfile text returned by generate_dockerfile. Do not modify or summarize it.
+
+Returns JSON with "written" and the path that was saved.
+
+If a Dockerfile already exists at the path, tell the user it will be replaced before calling this tool.
