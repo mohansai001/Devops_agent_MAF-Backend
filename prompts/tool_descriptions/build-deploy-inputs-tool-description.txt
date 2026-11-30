@@ -1,0 +1,16 @@
+Converts the manifest produced by generate_dockerfile into the build and deploy inputs that the pipeline (build and deploy YAML) generator needs. It guarantees the pipeline matches the Dockerfile.
+
+Call this after generate_dockerfile, before invoking the pipeline generator. Always use this tool instead of reading values back out of the Dockerfile text.
+
+Input:
+- manifest_json: the "manifest" object returned by generate_dockerfile, passed as a JSON string, unchanged
+- image_name: target image name, e.g. "myorg/myapp"
+- workload_type: web (default), worker or cron
+
+Returns JSON with:
+- build: dockerfile path, build context, platform, target stage, build argument names, image name
+- deploy: workload type, container port, health probe path and port, environment variable names, secret names, run-as user, writable paths
+
+Secret entries are names only. Their values must come from the pipeline's secret store, never from this tool or the conversation.
+If the workload is a worker or cron job, the probe and port values may be empty. That is expected.
+On invalid input returns "error". Regenerate the manifest with generate_dockerfile rather than editing it by hand.
