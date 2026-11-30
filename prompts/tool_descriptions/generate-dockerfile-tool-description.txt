@@ -1,0 +1,26 @@
+Generates a Dockerfile from a container spec and returns it together with a manifest describing the container.
+
+Call this after analyze_repo and after every item in its "unknown" list has been resolved with the user.
+
+Input: spec_json, a JSON string with these fields:
+- runtime (required): detected or confirmed runtime, e.g. node, python, java, go
+- runtime_version (required): e.g. "20", "3.12"
+- start_command (required): command that starts the app
+- port: port the app listens on
+- package_manager, manifest_files, build_command
+- system_packages: apt packages needed at build or runtime
+- build_args: build-time variable NAMES only
+- runtime_env: runtime environment variable NAMES only
+- secret_env: NAMES of variables that are secrets
+- healthcheck_path: HTTP path for health probes, if the app has one
+- run_as_uid, context_dir, platform, writable_paths, base_image (optional overrides)
+
+Never put secret values or env var values in the spec. Names only.
+
+Returns JSON with:
+- dockerfile: the full Dockerfile text
+- manifest: container details (port, uid, env names, healthcheck, platform, context) that MUST be passed unchanged to build_deploy_inputs
+
+On failure returns "error". For an unsupported runtime it also lists the "supported" runtimes. Report this to the user rather than retrying with a different runtime.
+
+This tool does not write files or validate the result. Use validate_dockerfile and write_dockerfile for that.
