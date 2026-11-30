@@ -1,0 +1,13 @@
+Lints Dockerfile text using hadolint and reports problems and best-practice violations. It does not build the image and does not write anything to disk.
+
+Call this after generate_dockerfile (or after writing a Dockerfile by hand) and BEFORE write_dockerfile.
+
+Input: the full Dockerfile text.
+
+Returns JSON with:
+- ok: true if there are no findings, false if there are findings, null if validation could not run
+- findings: list of issues, each with line, rule code, level and message
+- note: explanation when ok is null (for example hadolint is not installed)
+
+If there are findings at error level, fix the cause (usually by correcting the spec and regenerating) and validate again. Warnings and style findings can be shown to the user without blocking.
+If ok is null, tell the user validation was skipped. Do not treat it as a pass.
