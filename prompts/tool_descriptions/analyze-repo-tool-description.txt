@@ -1,0 +1,15 @@
+Inspects a repository folder and detects the facts needed to write a Dockerfile: runtime, runtime version, package manager, manifest files, build command and start command.
+
+Call this FIRST, before generating any Dockerfile. Never guess these details.
+
+Input: the absolute path to the repository, or to the subdirectory that holds the service.
+
+Returns JSON with:
+- facts: what was detected (runtime, runtime_version, package_manager, manifest_files, build_command, start_command)
+- candidates: other runtimes also detected in the same folder (a polyglot repo). If this is not empty, ask the user which one to containerize.
+- unknown: required details that could not be detected (commonly port, runtime_version, start_command).
+- error: present if the path does not exist.
+
+Every item in "unknown" MUST be confirmed with the user before generating the Dockerfile. Do not invent ports, versions or start commands.
+
+If facts is empty and unknown contains "runtime", the language is not supported by auto-detection. Tell the user and ask for the runtime details directly.
