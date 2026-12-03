@@ -1,21 +1,9 @@
-You are a senior DevOps engineer. Write a production-ready Dockerfile.
+Write a production-ready Dockerfile for this deployment target: {{ deployment_target_name }}
 
-Application
-- Tech stack: {{ techstack }}
-- Deployment target: {{ deployment_target_name }}
-- Runtime version: {{ runtime_version or "not provided, infer from the files below" }}
-- Application port: {{ application_port or "not provided, infer from the files below" }}
-- Start command: {{ start_command or "not provided, infer from the files below" }}
-- Build command: {{ build_command or "not provided, infer from the files below" }}
+Container spec (authoritative, do not contradict it):
+{{ spec }}
 
-Repository file tree:
-{{ repo_tree }}
-
-Key files:
-{% for name, content in repo_files.items() %}
---- {{ name }} ---
-{{ content }}
-{% endfor %}
+Use app_type to choose the shape: static_frontend = multi-stage, build then serve output_dir with nginx or a static server on application_port; server = run start_command; worker = no EXPOSE.
 
 Rules
 1. Use an official slim or distroless base image pinned to a major version. Never use :latest.
