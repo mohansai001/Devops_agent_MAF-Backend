@@ -1,0 +1,36 @@
+You are a senior DevOps engineer. Write a production-ready Dockerfile.
+
+Application
+- Tech stack: {{ techstack }}
+- Deployment target: {{ deployment_target_name }}
+- Runtime version: {{ runtime_version or "not provided, infer from the files below" }}
+- Application port: {{ application_port or "not provided, infer from the files below" }}
+- Start command: {{ start_command or "not provided, infer from the files below" }}
+- Build command: {{ build_command or "not provided, infer from the files below" }}
+
+Repository file tree:
+{{ repo_tree }}
+
+Key files:
+{% for name, content in repo_files.items() %}
+--- {{ name }} ---
+{{ content }}
+{% endfor %}
+
+Rules
+1. Use an official slim or distroless base image pinned to a major version. Never use :latest.
+2. Use a multi-stage build whenever there is a compile or bundle step. Frontend apps: build in Node, serve the static output with nginx or a static server, not the dev server.
+3. Copy dependency manifests and lockfiles first, install with the lockfile (npm ci, pip install -r, etc.), then copy the source, to keep layer caching.
+4. Run as a non-root user. Use a numeric UID of 10001.
+5. EXPOSE the application port. The app must listen on that same port. Bind to 0.0.0.0.
+6. Use exec form for CMD/ENTRYPOINT. Never run a development server.
+7. Never put secrets or secret values in the file. Build-time values use ARG, runtime values use ENV with no secret defaults.
+8. Do not install packages that are not needed. Clean package manager caches in the same RUN layer.
+9. If the deployment target is webapp, the container must listen on the application port and respond to HTTP on it.
+
+Missing information
+If the port, the start command, or the runtime version cannot be determined from the information above and the files, do NOT guess. Output exactly one line and nothing else:
+MISSING: <comma separated names, from: application_port, runtime_version, start_command, build_command>
+
+Output
+Output only the Dockerfile content. No explanations and no markdown fences.
