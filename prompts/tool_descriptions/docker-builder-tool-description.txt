@@ -1,11 +1,12 @@
-Generates a Dockerfile for an application in a GitHub repository. It reads the repo's manifest files and file tree and writes a production-ready Dockerfile. It does not create CI/CD pipelines; use CD_builder for that.
+Generates a Dockerfile for an application from a GitHub repository link.
 
-Call this when the user needs a Dockerfile. Pass repo_name, branch, techstack and deploy_target_name. Pass application_port, runtime_version, start_command and build_command only if the user gave them or they are already known.
+First it looks for container_specs.json in the repo (or service subdirectory) and uses it if present. If the file is absent, it inspects the repo (file tree, manifests, entry files, port hints) and builds the spec itself. If something cannot be determined from the code, it returns questions instead of guessing.
+
+Call it with repo_url and deploy_target_name. Pass subdirectory for monorepos if the link does not include one.
 
 Returns:
-- Dockerfile: the generated content. Show it to the user.
-- Status NEEDS_INPUT with "Missing": a list of values that could not be determined. Ask the user for them and call the tool again with those values. Never guess a port or start command.
-- ERROR: report it. If it says no manifest files were found, ask for the service subdirectory.
+- Dockerfile, Spec and SpecSource: show the Dockerfile and say whether it came from container_specs.json or discovery. If discovery, list the Evidence so the user can verify.
+- Status NEEDS_INPUT with Questions: ask the developer exactly those questions, then call the tool again with their replies in "answers" as JSON, e.g. {"application_port": 8080}. Never invent answers.
+- ERROR: report it.
 
-Set push_to_repo to true only if the user asked for the file to be committed. Otherwise return the Dockerfile for review.
-After generation, remember the application port, build arg names and env var names: they are needed as inputs for the CD pipeline.
+Set push_to_repo to true only if the user asks for the files to be committed. When it commits after discovery, it also saves container_specs.json so future runs are deterministic.
