@@ -1,0 +1,11 @@
+Generates a Dockerfile for an application in a GitHub repository. It reads the repo's manifest files and file tree and writes a production-ready Dockerfile. It does not create CI/CD pipelines; use CD_builder for that.
+
+Call this when the user needs a Dockerfile. Pass repo_name, branch, techstack and deploy_target_name. Pass application_port, runtime_version, start_command and build_command only if the user gave them or they are already known.
+
+Returns:
+- Dockerfile: the generated content. Show it to the user.
+- Status NEEDS_INPUT with "Missing": a list of values that could not be determined. Ask the user for them and call the tool again with those values. Never guess a port or start command.
+- ERROR: report it. If it says no manifest files were found, ask for the service subdirectory.
+
+Set push_to_repo to true only if the user asked for the file to be committed. Otherwise return the Dockerfile for review.
+After generation, remember the application port, build arg names and env var names: they are needed as inputs for the CD pipeline.
