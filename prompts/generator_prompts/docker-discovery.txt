@@ -23,8 +23,8 @@ Rules
 - For every non-null field give one short evidence entry naming the file it came from.
 
 Output only this JSON, nothing else:
-{{"spec": {"runtime": null, "runtime_version": null, "framework": null, "app_type": null,
+{{"spec": {{"runtime": null, "runtime_version": null, "framework": null, "app_type": null,
           "package_manager": null, "build_command": null, "output_dir": null, "start_command": null,
           "application_port": null, "healthcheck_path": null, "system_packages": [],
-          "build_args": [], "runtime_env": [], "secret_env": []},
- "evidence": {"<field>": "<file or reason>"}}}
+          "build_args": [], "runtime_env": [], "secret_env": []}},
+ "evidence": {{"<field>": "<file or reason>"}} }}
