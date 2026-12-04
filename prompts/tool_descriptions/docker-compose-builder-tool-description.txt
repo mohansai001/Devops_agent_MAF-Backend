@@ -1,0 +1,30 @@
+Generates a docker-compose.yml file for a given repository by analyzing the application spec and repo structure.
+
+Use this tool when the user asks to:
+- Generate a docker-compose file
+- Create a docker-compose.yml for their application
+- Set up multi-container Docker environments
+- Add docker-compose support to a repository
+
+This tool performs the following steps:
+1. Reads container_specs.json from the repository if present
+2. Falls back to automatic discovery by scanning repo manifests and entry files
+3. Asks the developer for any missing information (NEEDS_INPUT) before proceeding
+4. Generates a docker-compose.yml with named volumes, healthchecks, and env var references
+5. Optionally commits the generated file back to the repository branch
+
+Input parameters:
+- repo_url: Full GitHub repository URL, e.g. https://github.com/org/repo or .../tree/main/services/web
+- services: Optional comma-separated list of services to include, e.g. web,db,redis. Leave empty to auto-detect.
+- branch: Branch to read from. Leave empty to use the default branch.
+- subdirectory: Service folder for monorepos. Leave empty for the repo root.
+- answers: JSON object with developer-supplied values after a NEEDS_INPUT response. Leave empty if none.
+- push_to_repo: Set to true only if the user explicitly asks to commit the file to the repository.
+
+Output:
+- DockerCompose: the generated docker-compose.yml content
+- Spec: the resolved container spec used for generation
+- SpecSource: where the spec came from (container_specs.json, discovery, or discovery + developer answers)
+- Push: commit result if push_to_repo was true
+
+Do not use this tool for Dockerfile generation, CI pipelines, CD pipelines, or Terraform files.
