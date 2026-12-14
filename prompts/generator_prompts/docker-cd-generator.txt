@@ -1,0 +1,26 @@
+Write a production-ready GitHub Actions workflow that builds this repository's Docker image, pushes it to Azure Container Registry and deploys it.
+
+Deployment target:
+{deployment_target_name}
+
+Container spec (authoritative, do not contradict it):
+{spec}
+
+Branch: {branch}
+Image name: {image_name}
+
+Dockerfile that will be built (at the repository root):
+{dockerfile}
+
+Rules:
+1. Name the workflow "Docker CD". Trigger on workflow_dispatch only.
+2. Set top-level permissions to contents: read. Add a concurrency group so two deployments never run at once.
+3. Use two jobs: build-and-push, then deploy (needs: build-and-push, environment: production).
+4. Use these action versions: actions/checkout@v7, azure/login@v3, docker/setup-buildx-action@v4, docker/build-push-action@v7, azure/webapps-deploy@v3.
+5. In each job that touches Azure, log in with azure/login using creds built as a JSON object from secrets.AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID, written as GitHub expressions such as ${{{{ secrets.AZURE_CLIENT_ID }}}}.
+6. Read the registry name from vars.ACR_NAME and log in with "az acr login --name". The registry host is <ACR_NAME>.azurecr.io.
+7. Tag the image with the commit SHA (github.sha). Do not deploy a "latest" tag. Use the GitHub Actions layer cache (type=gha).
+8. For a webapp target, deploy with azure/webapps-deploy using app-name from vars.AZURE_WEBAPP_NAME and images set to the SHA-tagged image. For any other target, use the matching official Azure deploy step.
+9. Never write secret values into the workflow or pass them as build arguments.
+
+Output only the YAML. No explanations, no markdown fences.
